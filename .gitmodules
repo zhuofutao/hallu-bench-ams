@@ -1,0 +1,6 @@
+[submodule "external/terminal-bench"]
+	path = external/terminal-bench
+	url = https://github.com/harbor-framework/terminal-bench.git
+[submodule "external/opensource-analog-circuits"]
+	path = external/opensource-analog-circuits
+	url = https://github.com/jialinlu/opensource-analog-circuits.git
