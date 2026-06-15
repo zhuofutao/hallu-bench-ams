@@ -43,6 +43,7 @@ from hallu_bench_ams.parsers.base_parser import UnitTestStatus
 from hallu_bench_ams.terminal.docker_compose_manager import DockerComposeManager
 from hallu_bench_ams.terminal.terminal import Terminal, spin_up_terminal
 from hallu_bench_ams.terminal.tmux_session import TmuxSession
+from hallu_bench_ams.utils.trajectory import write_trajectory_json
 from hallu_bench_ams.utils.logger import logger
 from hallu_bench_ams.utils.run_lock import (
     AgentLock,
@@ -1028,6 +1029,13 @@ class Harness:
                 failure_mode=FailureMode.UNKNOWN_AGENT_ERROR,
             )
             return trial_results
+        finally:
+            try:
+                write_trajectory_json(trial_handler.trial_paths.task_output_path)
+            except Exception as e:
+                self._logger.warning(
+                    f"Failed to write trajectory for {trial_name}: {e}"
+                )
 
     def _get_trial_name(
         self,

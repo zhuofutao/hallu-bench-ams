@@ -228,6 +228,10 @@ class TrialPaths:
     def agent_logging_dir(self) -> Path:
         return self.task_output_path / "agent-logs"
 
+    @property
+    def trajectory_path(self) -> Path:
+        return self.task_output_path / "trajectory.json"
+
     def mkdir(self) -> None:
         self.task_output_path.mkdir(parents=True, exist_ok=True)
         self.panes_path.mkdir(parents=True, exist_ok=True)
