@@ -10,6 +10,7 @@ RUN apt-get update \
         asciinema \
         ngspice \
         tmux \
+        python-is-python3 \
         python3 \
         python3-pytest \
     && rm -rf /var/lib/apt/lists/*

@@ -1,6 +1,8 @@
 import io
+import shutil
 import subprocess
 import tarfile
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Generator
@@ -28,6 +30,7 @@ class DockerComposeManager:
     CONTAINER_SESSION_LOGS_PATH = "/logs"
     CONTAINER_AGENT_LOGS_PATH = "/agent-logs"
     CONTAINER_TEST_DIR = Path("/tests")
+    CONTAINER_EXPORT_SOURCE_PATH = "/app"
 
     def __init__(
         self,
@@ -39,6 +42,8 @@ class DockerComposeManager:
         cleanup: bool = False,
         sessions_logs_path: Path | None = None,
         agent_logs_path: Path | None = None,
+        container_export_path: Path | None = None,
+        container_export_source_path: str = CONTAINER_EXPORT_SOURCE_PATH,
     ):
         try:
             self._client = docker.from_env()
@@ -59,6 +64,8 @@ class DockerComposeManager:
         self._client_container: Container | None = None
         self._sessions_logs_path = sessions_logs_path
         self._agent_logs_path = agent_logs_path
+        self._container_export_path = container_export_path
+        self._container_export_source_path = container_export_source_path
         self._logger = logger.getChild(__name__)
 
         self.env = DockerComposeEnvVars(
@@ -136,6 +143,7 @@ class DockerComposeManager:
     def stop(self) -> None:
         """Stop and remove the docker compose services."""
         try:
+            self._export_client_container()
             self._run_docker_compose_command(["down"])
 
             if self._cleanup:
@@ -167,6 +175,37 @@ class DockerComposeManager:
                 self._logger.warning(f"Failed to clean Docker build cache: {e}")
         except Exception as e:
             self._logger.warning(f"Unexpected error during build cache cleanup: {e}")
+
+    @staticmethod
+    def _safe_extract_tar(tar: tarfile.TarFile, destination: Path) -> None:
+        destination = destination.resolve()
+        for member in tar.getmembers():
+            member_path = (destination / member.name).resolve()
+            if not member_path.is_relative_to(destination):
+                raise ValueError(f"Unsafe path in container export: {member.name}")
+        tar.extractall(destination)
+
+    def _export_client_container(self) -> None:
+        if self._container_export_path is None or self._client_container is None:
+            return
+
+        export_path = self._container_export_path
+        export_path.parent.mkdir(parents=True, exist_ok=True)
+        if export_path.exists():
+            shutil.rmtree(export_path)
+        export_path.mkdir(parents=True, exist_ok=True)
+
+        with tempfile.NamedTemporaryFile(suffix=".tar") as tmp_file:
+            bits, _stat = self._client_container.get_archive(
+                self._container_export_source_path
+            )
+            for chunk in bits:
+                tmp_file.write(chunk)
+            tmp_file.flush()
+            tmp_file.seek(0)
+
+            with tarfile.open(fileobj=tmp_file, mode="r:*") as tar:
+                self._safe_extract_tar(tar, export_path)
 
     @staticmethod
     def _create_tar_archive(
@@ -242,6 +281,8 @@ def spin_up_container(
     cleanup: bool = False,
     sessions_logs_path: Path | None = None,
     agent_logs_path: Path | None = None,
+    container_export_path: Path | None = None,
+    container_export_source_path: str = DockerComposeManager.CONTAINER_EXPORT_SOURCE_PATH,
 ) -> Generator[Container, None, None]:
     container_manager = DockerComposeManager(
         client_container_name=client_container_name,
@@ -251,6 +292,8 @@ def spin_up_container(
         cleanup=cleanup,
         sessions_logs_path=sessions_logs_path,
         agent_logs_path=agent_logs_path,
+        container_export_path=container_export_path,
+        container_export_source_path=container_export_source_path,
         docker_image_name_prefix=docker_name_prefix,
     )
 

@@ -1,0 +1,21 @@
+{
+    "id": "f3ccc78b-7a6e-4909-9db2-77ae4f164c49",
+    "trial_name": "demo_sim_alfio_raffc.1-of-1.2026-06-14__20-16-11",
+    "task_id": "demo_sim_alfio_raffc",
+    "instruction": "The container includes an AMS circuit netlist at /app/circuits/alfio_raffc/circuit.cir\nand the Sky130 PDK at /app/sky130_pdk.\n\nModify /app/circuits/alfio_raffc/circuit.cir so the fixed ngspice grading wrapper\nsees:\n- gain > 60 dB\n- ugf > 1,000,000 Hz\n- phase margin between 60 and 90 degrees\n\nYou may only change sizing parameters in the existing .PARAM block. Do not change\nthe subckt topology, device connectivity, testbench, or the Alfio_RAFFC_Pin_3\npinout:\ngnda vdda vinn vinp vout",
+    "is_resolved": true,
+    "failure_mode": "unset",
+    "parser_results": {
+        "test_topology_is_unchanged": "passed",
+        "test_sizing_wrapper_meets_specs": "passed"
+    },
+    "recording_path": "2026-06-14__20-16-11/demo_sim_alfio_raffc/demo_sim_alfio_raffc.1-of-1.2026-06-14__20-16-11/sessions/agent.cast",
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "trial_started_at": "2026-06-15T03:16:11.660767+00:00",
+    "trial_ended_at": "2026-06-15T03:46:36.204654+00:00",
+    "agent_started_at": "2026-06-15T03:16:26.123908+00:00",
+    "agent_ended_at": "2026-06-15T03:46:16.202542+00:00",
+    "test_started_at": "2026-06-15T03:46:19.503498+00:00",
+    "test_ended_at": "2026-06-15T03:46:23.243837+00:00"
+}

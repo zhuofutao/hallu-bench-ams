@@ -722,6 +722,7 @@ class Harness:
             docker_compose_path=trial_handler.task_paths.docker_compose_path,
             sessions_logs_path=trial_handler.trial_paths.sessions_path,
             agent_logs_path=trial_handler.trial_paths.agent_logging_dir,
+            container_export_path=trial_handler.trial_paths.container_path,
             commands_path=trial_handler.trial_paths.commands_path,
             no_rebuild=self._no_rebuild,
             cleanup=self._cleanup,

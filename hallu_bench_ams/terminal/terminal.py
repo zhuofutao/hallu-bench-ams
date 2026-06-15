@@ -17,6 +17,8 @@ class Terminal:
         docker_image_name_prefix: str | None = None,
         sessions_logs_path: Path | None = None,
         agent_logs_path: Path | None = None,
+        container_export_path: Path | None = None,
+        container_export_source_path: str = DockerComposeManager.CONTAINER_EXPORT_SOURCE_PATH,
         commands_path: Path | None = None,
         no_rebuild: bool = False,
         cleanup: bool = False,
@@ -28,6 +30,8 @@ class Terminal:
         self._docker_compose_path = docker_compose_path
         self._sessions_logs_path = sessions_logs_path
         self._agent_logs_path = agent_logs_path
+        self._container_export_path = container_export_path
+        self._container_export_source_path = container_export_source_path
         self._commands_path = commands_path
         self._livestream = livestream
         self._disable_recording = disable_recording
@@ -44,6 +48,8 @@ class Terminal:
             cleanup=cleanup,
             sessions_logs_path=sessions_logs_path,
             agent_logs_path=agent_logs_path,
+            container_export_path=container_export_path,
+            container_export_source_path=container_export_source_path,
         )
 
         self._init_livestreamer()
@@ -152,6 +158,8 @@ def spin_up_terminal(
     docker_image_name_prefix: str | None = None,
     sessions_logs_path: Path | None = None,
     agent_logs_path: Path | None = None,
+    container_export_path: Path | None = None,
+    container_export_source_path: str = DockerComposeManager.CONTAINER_EXPORT_SOURCE_PATH,
     commands_path: Path | None = None,
     no_rebuild: bool = False,
     cleanup: bool = False,
@@ -165,6 +173,8 @@ def spin_up_terminal(
         docker_compose_path=docker_compose_path,
         sessions_logs_path=sessions_logs_path,
         agent_logs_path=agent_logs_path,
+        container_export_path=container_export_path,
+        container_export_source_path=container_export_source_path,
         commands_path=commands_path,
         no_rebuild=no_rebuild,
         cleanup=cleanup,

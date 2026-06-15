@@ -232,6 +232,10 @@ class TrialPaths:
     def trajectory_path(self) -> Path:
         return self.task_output_path / "trajectory.json"
 
+    @property
+    def container_path(self) -> Path:
+        return self.task_output_path / "container"
+
     def mkdir(self) -> None:
         self.task_output_path.mkdir(parents=True, exist_ok=True)
         self.panes_path.mkdir(parents=True, exist_ok=True)
